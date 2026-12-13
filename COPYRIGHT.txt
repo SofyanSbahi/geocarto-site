@@ -1,8 +1,0 @@
-GéoCarto — avis de droits
-
-GéoCarto est accessible gratuitement à tous les enseignants et étudiants, au Maroc et ailleurs. © 2026 Pr. Sofyan SBAHI. Tous droits réservés.
-
-GéoCarto est un projet pédagogique développé à l'initiative de Pr. Sofyan SBAHI, Faculté des sciences d'Agadir, Université Ibnou Zohr.
-
-Les éléments de tiers restent la propriété de leurs détenteurs (voir CREDITS.txt).
-Bibliothèque embarquée : three.js, licence MIT (voir THIRD-PARTY-LICENSES.txt).
