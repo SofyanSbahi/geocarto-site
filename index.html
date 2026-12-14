@@ -11,8 +11,44 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/stage.css">
+<style id="gc-critical">/* repli minimal si css/app.css n'arrive pas : mêmes valeurs que app.css (qui les remplace dès qu'il est chargé) */.skip{position:absolute;left:-999px;top:0}.brand svg{width:30px;height:30px}.ic{width:18px;height:18px}.loading{padding:40px 12px;text-align:center}</style>
+<script>
+/* Garde-fou de démarrage (placé avant les feuilles de style et les scripts pour voir leurs erreurs).
+   - un fichier qui n'arrive pas (CSS, config.js, dist/app.js) est redemandé jusqu'à 3 fois, avec une pause croissante ;
+   - après 6 s sans démarrage : « Chargement en cours… (connexion lente) », le chargement continue ;
+   - l'erreur avec le bouton « Recharger » n'apparaît qu'après 25 s, après un échec réel du chargement (3 nouvelles tentatives épuisées) ou après une erreur du script lui-même. */
+(function(){
+ var SLOW=6000,FAIL=25000,tries={};
+ function esc(t){return String(t).replace(/[&<]/g,function(c){return c==='&'?'&amp;':'&lt;'})}
+ window.__gcLog='';
+ window.__gcFail=function(title,detail){var v=document.getElementById('view');if(!v||window.__gcBooted)return;
+  v.innerHTML='<div class="card"><h3>⚠️ '+esc(title)+'</h3><p>'+detail+'</p><p><button class="btn" onclick="location.reload()">Recharger</button></p><details><summary>Détails techniques</summary><pre style="white-space:pre-wrap;font-size:.8rem">'+esc(window.__gcLog||'(aucun)')+'</pre></details></div>'};
+ /* redemande un fichier qui a échoué (kind : 'css', 'js' = dist/app.js, 'opt' = config.js) */
+ window.__gcRetry=function(el,kind){
+  var key=el.getAttribute('href')||el.getAttribute('src')||'',base=key.replace(/([?&])r=\d+$/,'').replace(/[?&]$/,''),n=(tries[base]||0)+1;tries[base]=n;
+  window.__gcLog+='Échec de chargement : '+key+' (essai '+n+')\n';
+  if(window.__gcBooted&&kind!=='css')return;   /* le CSS se redemande même après le démarrage : l'application peut démarrer sans lui */
+  if(n>3){
+   if(kind==='js')window.__gcFail('Fichier introuvable : '+base.split('?')[0],'Le fichier <code>'+esc(base.split('?')[0])+'</code> n\'a pas pu être chargé après plusieurs essais : connexion coupée, ou fichier absent. Sur GitHub Pages, il faut déposer <b>tout</b> le contenu du dossier (y compris <code>dist/</code>) à la racine du dépôt, avec les mêmes majuscules et minuscules.');
+   return}
+  setTimeout(function(){
+   if(window.__gcBooted&&kind!=='css')return;
+   var url=base+(base.indexOf('?')<0?'?':'&')+'r='+n,x;
+   if(kind==='css'){x=document.createElement('link');x.rel='stylesheet';x.href=url;x.onload=function(){if(el.parentNode)el.parentNode.removeChild(el)}}
+   else{x=document.createElement('script');x.src=url;if(kind==='js')x.async=false}
+   x.onerror=function(){window.__gcRetry(x,kind)};
+   (document.head||document.documentElement).appendChild(x)},700*n)};
+ /* erreurs d'exécution du script : réelles, affichées tout de suite ; échecs de chargement de fichiers : gérés par __gcRetry */
+ window.addEventListener('error',function(e){if(e.target&&e.target!==window&&e.target.nodeType===1)return;
+  window.__gcLog+=(e.message||'erreur')+' '+(e.filename||'')+':'+(e.lineno||'')+'\n';
+  if(!window.__gcBooted)window.__gcFail('Erreur au démarrage','Le script principal a rencontré une erreur. Recharge la page (Ctrl+F5).')},true);
+ window.addEventListener('unhandledrejection',function(e){window.__gcLog+='Promesse rejetée : '+(e.reason&&e.reason.message||e.reason)+'\n'});
+ setTimeout(function(){var v=document.getElementById('view');if(!window.__gcBooted&&v&&!v.querySelector('.card'))v.innerHTML='<div class="loading" role="status">Chargement en cours… (connexion lente)</div>'},SLOW);
+ setTimeout(function(){if(!window.__gcBooted)window.__gcFail('Le démarrage est trop long','L\'application n\'a pas démarré après 25 secondes. '+(location.protocol==='file:'?'':'Vérifie ta connexion, puis recharge la page. Si le problème continue, vérifie que le dossier <code>dist/</code> est bien publié (<code>dist/app.js</code>).'))},FAIL);
+})();
+</script>
+<link rel="stylesheet" href="css/app.css?v=3.1.0-pres3-tab6" onerror="__gcRetry(this,'css')">
+<link rel="stylesheet" href="css/stage.css?v=3.1.0-pres3-tab6" onerror="__gcRetry(this,'css')">
 <script>try{var t=localStorage.getItem('gc2_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
@@ -31,18 +67,7 @@
 <button class="fab" id="fab" aria-label="Ouvrir l'assistant pédagogique" title="Assistant">🧭</button>
 <aside class="drawer" id="drawer" aria-label="Assistant pédagogique"></aside>
 <noscript><div style="padding:80px 20px">Cette plateforme nécessite JavaScript.</div></noscript>
-<script>
-/* Garde-fou de démarrage : n'affiche jamais « Chargement… » indéfiniment */
-(function(){
- function esc(t){return String(t).replace(/[&<]/g,function(c){return c==='&'?'&amp;':'&lt;'})}
- window.__gcFail=function(title,detail){var v=document.getElementById('view');if(!v||window.__gcBooted)return;
-  v.innerHTML='<div class="card"><h3>⚠️ '+esc(title)+'</h3><p>'+detail+'</p><p><button class="btn" onclick="location.reload()">Recharger</button></p><details><summary>Détails techniques</summary><pre style="white-space:pre-wrap;font-size:.8rem">'+esc(window.__gcLog||'(aucun)')+'</pre></details></div>'};
- window.__gcLog='';window.addEventListener('error',function(e){window.__gcLog+=(e.message||'erreur de chargement')+' '+(e.filename||'')+':'+(e.lineno||'')+'\n';if(!window.__gcBooted)window.__gcFail('Erreur au démarrage','Le script principal a rencontré une erreur. Recharge la page (Ctrl+F5).')},true);
- window.addEventListener('unhandledrejection',function(e){window.__gcLog+='Promesse rejetée : '+(e.reason&&e.reason.message||e.reason)+'\n'});
- setTimeout(function(){if(!window.__gcBooted)window.__gcFail('Le démarrage est trop long','L\'application n\'a pas démarré après 6 secondes. '+(location.protocol==='file:'?'':'Vérifie que le dossier <code>dist/</code> est bien publié (<code>dist/app.js</code>) et que ta connexion fonctionne.'))},6000);
-})();
-</script>
-<script src="config.js"></script>
-<script src="dist/app.js" defer onerror="__gcFail('Fichier introuvable : dist/app.js','Le fichier <code>dist/app.js</code> n\'a pas été trouvé. Il faut déposer <b>tout</b> le contenu du dossier (y compris <code>dist/</code>) à la racine du dépôt. Sur GitHub Pages, les noms de fichiers sont sensibles à la casse.')"></script>
+<script src="config.js?v=3.1.0-pres3-tab6" onerror="__gcRetry(this,'opt')"></script>
+<script src="dist/app.js?v=3.1.0-pres3-tab6" defer onerror="__gcRetry(this,'js')"></script>
 </body>
 </html>
